@@ -15,9 +15,6 @@ final class ResolutionMenu: Loggable {
     // MARK: - Dependencies
     private let store: DisplayStore
 
-    private static let displaySettingsURL = URL(
-        string: "x-apple.systempreferences:com.apple.Displays-Settings.extension")!
-
     // MARK: - Initialization
 
     init(store: DisplayStore) {
@@ -87,13 +84,11 @@ final class ResolutionMenu: Loggable {
                 self.openSettings()
             })
             elements.append(.action(id: "displaySettings", title: "Display Settings…", key: "/") {
-                NSWorkspace.shared.open(Self.displaySettingsURL)
+                SystemSettings.open(.displays)
                 self.log("Opening System Settings → Displays.")
             })
             elements.append(.separator)
-            elements.append(.about(title: "About Resolution…") {
-                self.showAboutPanel()
-            })
+            elements.append(.about(title: "About Resolution…"))
             elements.append(.separator)
             elements.append(.quit(title: "Quit Resolution"))
             return elements
@@ -119,13 +114,6 @@ final class ResolutionMenu: Loggable {
         log("Opening Settings window.")
     }
 
-    /// Shows the standard About panel, which renders Credits.html from the bundle.
-    func showAboutPanel() {
-        NSApp.activate()
-        NSApp.orderFrontStandardAboutPanel(nil)
-        log("Opening the standard About panel.")
-    }
-
     // MARK: – Termination
 
     private var isTerminating = false
@@ -134,7 +122,6 @@ final class ResolutionMenu: Loggable {
     /// the process unwinds.
     func prepareForTerminationSynchronously() {
         isTerminating = true
-        menu.markTerminating()
         if let settings = _settings, settings.visibleWindow != nil {
             settings.close()
             // Lets AppKit process the close so the window disappears before exit.

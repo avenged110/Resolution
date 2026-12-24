@@ -19,8 +19,10 @@
 		CE5F4C062EB000000000FDB81E /* Setter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C062EA000000000FDB81E /* Setter.swift */; };
 		CE5F4C072EB000000000FDB81E /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C072EA000000000FDB81E /* Preferences.swift */; };
 		CE5F4C082EB000000000FDB81E /* DebugLogKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C082EA000000000FDB81E /* DebugLogKit.swift */; };
-		CE5F4C092EB000000000FDB81E /* SettingsKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C092EA000000000FDB81E /* SettingsKit.swift */; };
-		CE5F4C0A2EB000000000FDB81E /* MenuControlKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C0A2EA000000000FDB81E /* MenuControlKit.swift */; };
+		8E3F32DE68A95D146B920A61 /* ControlKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A9B29BFED6E92658117AB /* ControlKit.swift */; };
+		952E1985921C86AF5255A0F7 /* WindowKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CDFAEBE3057F54B6589D6FC /* WindowKit.swift */; };
+		4BEDB1D5B79F229A69BA420E /* MenuKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6B58A37CF85D77C0DFFD33D /* MenuKit.swift */; };
+		B40F92888AFC5AD88E087934 /* UtilityKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C3BDB445DA6592965D318D /* UtilityKit.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -38,8 +40,10 @@
 		CE5F4C062EA000000000FDB81E /* Setter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Setter.swift; sourceTree = "<group>"; };
 		CE5F4C072EA000000000FDB81E /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
 		CE5F4C082EA000000000FDB81E /* DebugLogKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLogKit.swift; sourceTree = "<group>"; };
-		CE5F4C092EA000000000FDB81E /* SettingsKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsKit.swift; sourceTree = "<group>"; };
-		CE5F4C0A2EA000000000FDB81E /* MenuControlKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuControlKit.swift; sourceTree = "<group>"; };
+		B05A9B29BFED6E92658117AB /* ControlKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlKit.swift; sourceTree = "<group>"; };
+		2CDFAEBE3057F54B6589D6FC /* WindowKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowKit.swift; sourceTree = "<group>"; };
+		A6B58A37CF85D77C0DFFD33D /* MenuKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuKit.swift; sourceTree = "<group>"; };
+		C1C3BDB445DA6592965D318D /* UtilityKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UtilityKit.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -81,8 +85,10 @@
 				CE5F4C062EA000000000FDB81E /* Setter.swift */,
 				CE5F4C072EA000000000FDB81E /* Preferences.swift */,
 				CE5F4C082EA000000000FDB81E /* DebugLogKit.swift */,
-				CE5F4C092EA000000000FDB81E /* SettingsKit.swift */,
-				CE5F4C0A2EA000000000FDB81E /* MenuControlKit.swift */,
+				B05A9B29BFED6E92658117AB /* ControlKit.swift */,
+				2CDFAEBE3057F54B6589D6FC /* WindowKit.swift */,
+				A6B58A37CF85D77C0DFFD33D /* MenuKit.swift */,
+				C1C3BDB445DA6592965D318D /* UtilityKit.swift */,
 				CE5F4C002EC000000000FDB81E /* Credits.html */,
 				8E15CA89C18D1F730ECB9E5E /* COPYING */,
 				CE5F4B572E77DFF400FDB81E /* Assets.xcassets */,
@@ -171,8 +177,10 @@
 				CE5F4C062EB000000000FDB81E /* Setter.swift in Sources */,
 				CE5F4C072EB000000000FDB81E /* Preferences.swift in Sources */,
 				CE5F4C082EB000000000FDB81E /* DebugLogKit.swift in Sources */,
-				CE5F4C092EB000000000FDB81E /* SettingsKit.swift in Sources */,
-				CE5F4C0A2EB000000000FDB81E /* MenuControlKit.swift in Sources */,
+				8E3F32DE68A95D146B920A61 /* ControlKit.swift in Sources */,
+				952E1985921C86AF5255A0F7 /* WindowKit.swift in Sources */,
+				4BEDB1D5B79F229A69BA420E /* MenuKit.swift in Sources */,
+				B40F92888AFC5AD88E087934 /* UtilityKit.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

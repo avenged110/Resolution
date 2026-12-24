@@ -87,7 +87,6 @@ struct Preferences: Loggable {
     // Writes only if the value differs from the current (or registered default) one.
     private static func setIfChanged(_ value: Bool, forKey key: String,
         logMessage: String? = nil) {
-        guard defaults.bool(forKey: key) != value else { return }
-        defaults.set(value, forKey: key)
+        guard defaults.setIfChanged(value, forKey: key) else { return }
         if let message = logMessage { log(message) } }
 }

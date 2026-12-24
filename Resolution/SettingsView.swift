@@ -1,7 +1,7 @@
 // MARK: – SettingsView.swift
 // Copyright © 2025 avenged110.
 // SPDX-License-Identifier: GPL-3.0-only
-// The General settings tab, built from the shared SettingsKit primitives.
+// The General settings tab, built from the shared ControlKit primitives.
 
 import SwiftUI
 

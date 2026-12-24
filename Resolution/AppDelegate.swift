@@ -31,14 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, Loggable {
     private var menuController: ResolutionMenu?
     private var watcher: Watcher?
 
-    private var isTerminating = false
-    private var hasRepliedToTerminate = false
-
-    private let appVersionBuild: String = {
-        let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
-        let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
-        return "\(v) (\(b))"
-    }()
+    private let quit = QuitSequence()
 
     // MARK: - Lifecycle
 
@@ -52,7 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, Loggable {
                                destination: .containerLibraryLogs,
                                isEnabled: { Preferences.loggingEnabled }))
         Logger.prepareLogDirectory()
-        log("Resolution application \(appVersionBuild) launched.")
+        log("Resolution application \(Bundle.main.versionAndBuild) launched.")
 
         // Enumerate before installing, so the first menu open already has every display.
         store.refresh()
@@ -65,37 +58,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, Loggable {
         self.watcher = watcher
     }
 
-    // Deferred with '.terminateLater' so the logger's final flush can be awaited, which
-    // makes the termination lines durable.
+    // Waits for the logger's final flush, which makes the termination lines, the most valuable
+    // ones for a hang on quitting, durable; but not for long, as a menu-bar app that refuses to
+    // quit has no UI to say why.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        // A second Quit while the first is in flight must not run the teardown again.
-        guard !isTerminating else { return .terminateLater }
-        isTerminating = true
-
-        log("applicationShouldTerminate: Beginning controlled shutdown.")
-
-        performTeardown()
-        log("Resolution application \(appVersionBuild) terminating.")
-
-        // Whichever finishes first replies: a stalled flush must not leave a menu-bar app
-        // refusing to quit with no UI to say why. Both tasks are main-actor-isolated, so
-        // replyToTerminateOnce() needs no further synchronization.
-        Task { @MainActor [weak self] in
-            await Logger.shutdownLoggingAwaiting()
-            self?.replyToTerminateOnce()
-        }
-        Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(2))
-            self?.replyToTerminateOnce()
-        }
-        return .terminateLater
-    }
-
-    // NSApp.reply(toApplicationShouldTerminate:) must be called exactly once.
-    private func replyToTerminateOnce() {
-        guard !hasRepliedToTerminate else { return }
-        hasRepliedToTerminate = true
-        NSApp.reply(toApplicationShouldTerminate: true)
+        quit.begin(work: { [self] in
+            log("applicationShouldTerminate: Beginning controlled shutdown.")
+            performTeardown()
+            log("Resolution application \(Bundle.main.versionAndBuild) terminating.")
+        })
     }
 
     // Safety net for termination paths that bypass applicationShouldTerminate.
@@ -115,9 +86,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, Loggable {
 
     // MARK: – External helper
 
-    // Target of the "About Resolution" item in the temporary main menu SettingsKit installs
+    // Target of the "About Resolution" item in the temporary main menu WindowKit installs
     // while the Settings window is open.
     @objc func showAboutPanel(_ sender: Any?) {
-        menuController?.showAboutPanel()
+        AboutPanel.show()
     }
 }
