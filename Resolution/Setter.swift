@@ -1,7 +1,7 @@
 // MARK: – Setter.swift
 // Copyright © 2025 avenged110.
 // SPDX-License-Identifier: GPL-3.0-only
-// Applies a display mode, for good rather than for as long as the app runs.
+// Applies a display mode, so that it stays after the app quits.
 
 import CoreGraphics
 import Foundation
@@ -33,6 +33,9 @@ enum Setter: Loggable {
     /// (com.apple.windowserver.displays), which this process writes itself; the sandbox
     /// allows it only because of the exception in Resolution.entitlements.
     ///
+    /// A mode that macOS calls unusable is kept only until the next login: should it leave
+    /// the screen black, restarting the Mac brings the picture back.
+    ///
     /// Synchronous: once it returns, CoreGraphics reports the new mode as the current one.
     static func apply(_ mode: DisplayMode, to displayID: CGDirectDisplayID) throws {
         guard let cgMode = Enumerator.cgDisplayMode(matching: mode, on: displayID)
@@ -46,7 +49,8 @@ enum Setter: Loggable {
             unsafe CGCancelDisplayConfiguration(configuration)
             throw error
         }
-        try check(unsafe CGCompleteDisplayConfiguration(configuration, .permanently))
+        try check(unsafe CGCompleteDisplayConfiguration(configuration,
+                                                        mode.isUsableForDesktopGUI ? .permanently : .forSession))
 
         log("Display \(displayID) set to \(mode.title).")
     }

@@ -179,11 +179,35 @@ enum Enumerator: Loggable {
     /// the mode it duplicates; reducing the candidate the same way keeps the comparison
     /// consistent with how `mode` was built. Searches the unfiltered list: `mode` was
     /// already vetted when it was listed.
+    ///
+    /// A display can offer a mode once for each color depth, and the unfiltered list has them
+    /// all. Of those, this is the one at the depth the display is in now, so that a new
+    /// resolution or rate doesn't change the depth as well.
     static func cgDisplayMode(matching mode: DisplayMode, on id: CGDirectDisplayID) -> CGDisplayMode? {
-        cgDisplayModes(for: id).first { DisplayMode($0) == mode }
+        let available = cgDisplayModes(for: id)
+        guard let match = available.first(where: { DisplayMode($0) == mode }) else { return nil }
+        guard let depth = CGDisplayCopyDisplayMode(id).flatMap(colorDepth), colorDepth(of: match) != depth
+        else { return match }
+        return available.first { isTwin($0, of: match) && colorDepth(of: $0) == depth } ?? match
     }
 
     // MARK: Private
+
+    /// Whether two modes differ in nothing but their color depth, and so their id.
+    private static func isTwin(_ lhs: CGDisplayMode, of rhs: CGDisplayMode) -> Bool {
+        lhs.width == rhs.width && lhs.height == rhs.height
+            && lhs.pixelWidth == rhs.pixelWidth && lhs.pixelHeight == rhs.pixelHeight
+            && lhs.refreshRate == rhs.refreshRate && lhs.ioFlags == rhs.ioFlags
+    }
+
+    /// The bits per color, e.g. 8 or 10. CoreGraphics has no call for it (`pixelEncoding` is
+    /// deprecated, and says 8 for a 10-bit mode), but a mode's description names it. Nil
+    /// should that ever change; the mode is then used as it was found.
+    private static func colorDepth(of mode: CGDisplayMode) -> Int? {
+        (CFCopyDescription(mode) as String?)?
+            .firstMatch(of: /BitsPerSample\s*=\s*(\d+)/)
+            .flatMap { Int($0.1) }
+    }
 
     /// Numbers the displays in each group sharing a name, e.g. two U2790Bs become
     /// "U2790B (1)" and "U2790B (2)", so the user can tell which one a row changes. The
