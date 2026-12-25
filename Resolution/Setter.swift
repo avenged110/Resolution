@@ -29,8 +29,9 @@ enum Setter: Loggable {
     ///
     /// Not `CGDisplaySetDisplayMode`: it configures for this app only, and macOS puts the
     /// display back in its earlier mode as soon as the app quits. `.permanently` keeps the
-    /// mode. Of what that saves, the sandbox refuses one part, the user's own record of
-    /// display settings (com.apple.windowserver.displays).
+    /// mode. Part of what that saves is the user's own record of display settings
+    /// (com.apple.windowserver.displays), which this process writes itself; the sandbox
+    /// allows it only because of the exception in Resolution.entitlements.
     ///
     /// Synchronous: once it returns, CoreGraphics reports the new mode as the current one.
     static func apply(_ mode: DisplayMode, to displayID: CGDirectDisplayID) throws {
