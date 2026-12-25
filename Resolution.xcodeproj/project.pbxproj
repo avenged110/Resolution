@@ -7,7 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4BEDB1D5B79F229A69BA420E /* MenuKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6B58A37CF85D77C0DFFD33D /* MenuKit.swift */; };
+		8E3F32DE68A95D146B920A61 /* ControlKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A9B29BFED6E92658117AB /* ControlKit.swift */; };
+		952E1985921C86AF5255A0F7 /* WindowKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CDFAEBE3057F54B6589D6FC /* WindowKit.swift */; };
 		98F66A7E10C405151000693B /* COPYING in Resources */ = {isa = PBXBuildFile; fileRef = 8E15CA89C18D1F730ECB9E5E /* COPYING */; };
+		B40F92888AFC5AD88E087934 /* UtilityKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C3BDB445DA6592965D318D /* UtilityKit.swift */; };
 		CE5F4B582E77DFF400FDB81E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CE5F4B572E77DFF400FDB81E /* Assets.xcassets */; };
 		CE5F4C002EB000000000FDB81E /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C002EA000000000FDB81E /* AppDelegate.swift */; };
 		CE5F4C002ED000000000FDB81E /* Credits.html in Resources */ = {isa = PBXBuildFile; fileRef = CE5F4C002EC000000000FDB81E /* Credits.html */; };
@@ -17,14 +21,14 @@
 		CE5F4C062EB000000000FDB81E /* Setter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C062EA000000000FDB81E /* Setter.swift */; };
 		CE5F4C072EB000000000FDB81E /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C072EA000000000FDB81E /* Preferences.swift */; };
 		CE5F4C082EB000000000FDB81E /* DebugLogKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C082EA000000000FDB81E /* DebugLogKit.swift */; };
-		8E3F32DE68A95D146B920A61 /* ControlKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A9B29BFED6E92658117AB /* ControlKit.swift */; };
-		952E1985921C86AF5255A0F7 /* WindowKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CDFAEBE3057F54B6589D6FC /* WindowKit.swift */; };
-		4BEDB1D5B79F229A69BA420E /* MenuKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6B58A37CF85D77C0DFFD33D /* MenuKit.swift */; };
-		B40F92888AFC5AD88E087934 /* UtilityKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C3BDB445DA6592965D318D /* UtilityKit.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		2CDFAEBE3057F54B6589D6FC /* WindowKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowKit.swift; sourceTree = "<group>"; };
 		8E15CA89C18D1F730ECB9E5E /* COPYING */ = {isa = PBXFileReference; lastKnownFileType = text; path = COPYING; sourceTree = "<group>"; };
+		A6B58A37CF85D77C0DFFD33D /* MenuKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuKit.swift; sourceTree = "<group>"; };
+		B05A9B29BFED6E92658117AB /* ControlKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlKit.swift; sourceTree = "<group>"; };
+		C1C3BDB445DA6592965D318D /* UtilityKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UtilityKit.swift; sourceTree = "<group>"; };
 		CE5F4B502E77DFF300FDB81E /* Resolution.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Resolution.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CE5F4B572E77DFF400FDB81E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		CE5F4B5C2E77DFF400FDB81E /* Resolution.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Resolution.entitlements; sourceTree = "<group>"; };
@@ -36,10 +40,6 @@
 		CE5F4C062EA000000000FDB81E /* Setter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Setter.swift; sourceTree = "<group>"; };
 		CE5F4C072EA000000000FDB81E /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
 		CE5F4C082EA000000000FDB81E /* DebugLogKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLogKit.swift; sourceTree = "<group>"; };
-		B05A9B29BFED6E92658117AB /* ControlKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlKit.swift; sourceTree = "<group>"; };
-		2CDFAEBE3057F54B6589D6FC /* WindowKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowKit.swift; sourceTree = "<group>"; };
-		A6B58A37CF85D77C0DFFD33D /* MenuKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuKit.swift; sourceTree = "<group>"; };
-		C1C3BDB445DA6592965D318D /* UtilityKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UtilityKit.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -311,7 +311,7 @@
 				CODE_SIGN_ENTITLEMENTS = Resolution/Resolution.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 3;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -326,7 +326,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = app.Resolution;
 				PRODUCT_NAME = Resolution;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -348,7 +348,7 @@
 				CODE_SIGN_ENTITLEMENTS = Resolution/Resolution.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 3;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -363,7 +363,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = app.Resolution;
 				PRODUCT_NAME = Resolution;
 				SWIFT_EMIT_LOC_STRINGS = YES;
