@@ -10,50 +10,30 @@ import SwiftUI
 
 @MainActor
 final class ResolutionMenu: Loggable {
-    nonisolated static let logTag = "[MenuController]"
-
-    // MARK: - Dependencies
-    private let store: DisplayStore
-
-    // MARK: - Initialization
-
-    init(store: DisplayStore) {
-        self.store = store
-    }
+    nonisolated static let logTag = "[ResolutionMenu]"
 
     // MARK: – Settings window
     //
-    // Built lazily and held for the app's lifetime (the controller builds its NSWindow on
-    // open and discards it on close). `_settings` staying nil lets the termination path
-    // check for an open window without building the controller.
-    private var _settings: SettingsWindowController?
-    private var settings: SettingsWindowController {
-        if let existing = _settings { return existing }
-        let created = Self.makeSettingsController()
-        _settings = created
-        return created
-    }
-
-    private static func makeSettingsController() -> SettingsWindowController {
-        SettingsWindowController(.init(
-            title: "Resolution Settings",
-            sizing: .fitToContent(width: 500),
-            tabs: [
-                .swiftUI(id: "general", title: "General") { GeneralTabView() },
-            ],
-            // One tab, so no tab bar.
-            tabBar: .hidden,
-            styleMask: [.titled, .closable, .miniaturizable],
-            // Without a temporary main menu an LSUIElement app's window has no
-            // Cut/Copy/Paste and no ⌘W.
-            installsTemporaryMainMenu: true,
-            // The kit's nil branch shows the About panel but without ⌘?.
-            aboutMenuAction: #selector(AppDelegate.showAboutPanel(_:))))
-    }
+    // Held for the app's lifetime; the controller builds its NSWindow on open and discards it
+    // on close.
+    private lazy var settings = SettingsWindowController(.init(
+        title: "Resolution Settings",
+        sizing: .fitToContent(width: 500),
+        tabs: [
+            .swiftUI(id: "general", title: "General") { GeneralTabView() },
+        ],
+        // One tab, so no tab bar.
+        tabBar: .hidden,
+        styleMask: [.titled, .closable, .miniaturizable],
+        // Without a temporary main menu an LSUIElement app's window has no
+        // Cut/Copy/Paste and no ⌘W.
+        installsTemporaryMainMenu: true,
+        // The kit's nil branch shows the About panel but without ⌘?.
+        aboutMenuAction: #selector(AppDelegate.showAboutPanel(_:))))
 
     // MARK: – Status menu
     //
-    // Rebuilt from the store on every open; the submenus are built on expansion.
+    // Built from the connected displays on every open; the submenus are built on expansion.
     private lazy var menu = MenuController(.init(
         appName: "Resolution",
         icon: { .symbol(.menuBar("display.2", weight: .medium), fallbackTitle: "Res") },
@@ -61,7 +41,8 @@ final class ResolutionMenu: Loggable {
             guard let self else { return [] }
             var elements: [MenuElement] = []
 
-            let displays = self.store.displays
+            let displays = Self.displays()
+            self.log("Enumerated \(displays.count.counted("display")): \(displays.map(\.summary).joined(separator: "; "))")
             if displays.isEmpty {
                 elements.append(.info("No Displays Connected"))
                 elements.append(.separator)
@@ -80,8 +61,9 @@ final class ResolutionMenu: Loggable {
                 elements.append(.separator)
             }
 
+            // The app stays `.accessory`; `open()` activates it to bring the window forward.
             elements.append(.action(id: "settings", title: "Settings…", key: ",") {
-                self.openSettings()
+                self.settings.open()
             })
             elements.append(.action(id: "displaySettings", title: "Display Settings…", key: "/") {
                 SystemSettings.open(.displays)
@@ -93,7 +75,6 @@ final class ResolutionMenu: Loggable {
             elements.append(.quit(title: "Quit Resolution"))
             return elements
         },
-        willOpen: { [weak self] in self?.store.reconcile() },
         prewarmSymbols: Self.headerSymbols.map {
             SymbolSpec(name: $0, pointSize: NSFont.systemFontSize, weight: .regular)
         }))
@@ -103,32 +84,28 @@ final class ResolutionMenu: Loggable {
     /// Installs the status item. Call once, at launch.
     func install() { menu.install() }
 
-    /// Opens the Settings window. The app stays `.accessory`; `open()` activates the app
-    /// to bring the window forward.
-    private func openSettings() {
-        guard !isTerminating else {
-            log("Skipping openSettings: the application is terminating.")
-            return
-        }
-        settings.open()
-        log("Opening Settings window.")
-    }
-
-    // MARK: – Termination
-
-    private var isTerminating = false
-
     /// Synchronous teardown: closes the Settings window and pulls the status item before
     /// the process unwinds.
     func prepareForTerminationSynchronously() {
-        isTerminating = true
-        if let settings = _settings, settings.visibleWindow != nil {
-            settings.close()
-            // Lets AppKit process the close so the window disappears before exit.
-            RunLoop.current.run(mode: .default, before: Date(timeIntervalSinceNow: 0.05))
-        }
+        settings.close()
         menu.prepareForTerminationSynchronously()
         log("ResolutionMenu torn down.")
+    }
+}
+
+// MARK: - Displays
+
+private extension ResolutionMenu {
+
+    /// The displays as they are now, listed as Settings says.
+    static func displays() -> [DisplayInfo] {
+        Enumerator.snapshot(showAllModes: Preferences.showAllModes)
+    }
+
+    /// One display, asked for again as its submenu expands: it may have been unplugged or
+    /// changed since the menu opened.
+    static func display(id: CGDirectDisplayID) -> DisplayInfo? {
+        displays().first { $0.id == id }
     }
 }
 
@@ -139,7 +116,7 @@ private extension ResolutionMenu {
     /// The Resolution submenu: one radio-style row per resolution, the current one checked,
     /// the display's default marked. The HiDPI-only preference is read here, on expansion.
     func resolutionElements(for id: CGDirectDisplayID) -> [MenuElement] {
-        guard let display = store.display(id: id) else {
+        guard let display = Self.display(id: id) else {
             return [.info("Display Disconnected")]
         }
         let resolutions = display.resolutions(hiDPIOnly: Preferences.onlyShowHiDPI)
@@ -167,7 +144,7 @@ private extension ResolutionMenu {
     /// The Refresh Rate submenu: the rates at the display's current resolution, highest
     /// first, the current one checked.
     func refreshRateElements(for id: CGDirectDisplayID) -> [MenuElement] {
-        guard let display = store.display(id: id) else {
+        guard let display = Self.display(id: id) else {
             return [.info("Display Disconnected")]
         }
         guard let current = display.currentMode else {
@@ -191,17 +168,12 @@ private extension ResolutionMenu {
         }
     }
 
-    /// Applies `mode` and reconciles the store immediately, so a menu reopened before the
-    /// reconfiguration callback lands already shows the change.
     func apply(_ mode: DisplayMode, to id: CGDirectDisplayID) {
-        if let current = store.display(id: id)?.currentMode, current == mode { return }
         do {
             try Setter.apply(mode, to: id)
         } catch {
-            log("Failed to set display \(id) to \(mode.resolution.title) @ \(DisplayMode.formatRefreshRate(mode.refreshRate)): \(error.localizedDescription)",
-                level: .error)
+            log("Failed to set display \(id) to \(mode.title): \(error.localizedDescription)", level: .error)
         }
-        store.reconcile()
     }
 }
 

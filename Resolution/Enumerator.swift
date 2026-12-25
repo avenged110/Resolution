@@ -53,21 +53,19 @@ struct DisplayMode: Hashable, Sendable {
         DisplayResolution(width: width, height: height, isHiDPI: isHiDPI)
     }
 
+    /// "1512 × 982 (HiDPI) @ 60 Hz", for the log.
+    var title: String { "\(resolution.title) @ \(Self.formatRefreshRate(refreshRate))" }
+
     /// CoreGraphics reports unrounded rates (59.940…); two decimals gives a stable value
     /// to compare and display.
     var roundedRefreshRate: Double { Self.round(refreshRate) }
 
     private static func round(_ hz: Double) -> Double { (hz * 100).rounded() / 100 }
 
-    /// Always "59.94", independent of the user's locale, matching the old "%.2f".
-    private static let twoDecimals = FloatingPointFormatStyle<Double>(locale: Locale(identifier: "en_US_POSIX"))
-        .precision(.fractionLength(2)).grouping(.never)
-
-    /// "60 Hz", or "59.94 Hz" where the rate is not a whole number.
+    /// "60 Hz", or "59.94 Hz" where the rate is not a whole number; the same in any locale.
     static func formatRefreshRate(_ hz: Double) -> String {
         let rounded = round(hz)
-        if rounded == rounded.rounded() { return "\(Int(rounded)) Hz" }
-        return rounded.formatted(Self.twoDecimals) + " Hz"
+        return rounded.fixed(rounded == rounded.rounded() ? 0 : 2) + " Hz"
     }
 }
 
@@ -76,13 +74,18 @@ struct DisplayInfo: Sendable {
     let id: CGDirectDisplayID
     /// The name System Settings shows, or "Display <id>" when it has none. Two displays
     /// that would share a name get a " (1)", " (2)" suffix; see `Enumerator.disambiguated`.
-    let name: String
+    var name: String
     let isBuiltin: Bool
     /// The modes that passed the listing filters, in CoreGraphics' order, plus the current
     /// mode, which is always present.
     let modes: [DisplayMode]
     /// The mode currently applied, or nil if CoreGraphics could not say.
-    var currentMode: DisplayMode?
+    let currentMode: DisplayMode?
+
+    /// "Built-in Display [1]: 126 modes, current 1512 × 982 (HiDPI) @ 60 Hz", for the log.
+    var summary: String {
+        "\(name) [\(id)]: \(modes.count.counted("mode")), current \(currentMode?.title ?? "unknown")"
+    }
 
     /// The unique resolutions on offer, largest first. With `hiDPIOnly`, the HiDPI ones
     /// plus the current one; a display with no HiDPI modes ignores the filter.
@@ -113,17 +116,15 @@ struct DisplayInfo: Sendable {
     /// current rate, then the highest available. Usable modes are preferred over the
     /// unusable twins CoreGraphics reports at the same size and rate.
     func mode(for resolution: DisplayResolution, refreshRate: Double? = nil) -> DisplayMode? {
-        let candidates = modes
-            .filter { $0.resolution == resolution }
-            .sorted { $0.isUsableForDesktopGUI && !$1.isUsableForDesktopGUI }
-        guard !candidates.isEmpty else { return nil }
+        let candidates = modes.filter { $0.resolution == resolution }
+        let usable = candidates.filter(\.isUsableForDesktopGUI)
 
         if let refreshRate {
-            return candidates.first { $0.roundedRefreshRate == refreshRate }
+            return usable.first { $0.roundedRefreshRate == refreshRate }
+                ?? candidates.first { $0.roundedRefreshRate == refreshRate }
         }
         // With no rate named, an unusable twin is only a last resort: it must not win just
         // because it matches the current rate when a usable mode exists at another rate.
-        let usable = candidates.filter(\.isUsableForDesktopGUI)
         let pool = usable.isEmpty ? candidates : usable
         if let current = currentMode,
            let same = pool.first(where: { $0.roundedRefreshRate == current.roundedRefreshRate }) {
@@ -140,8 +141,9 @@ enum Enumerator: Loggable {
     nonisolated static let logTag = "[ENUM]"
 
     /// The connected displays with their modes and current mode, sorted by id so the menu
-    /// order is stable. Main-actor because `NSScreen` is; the CoreGraphics calls take a
-    /// few milliseconds, not enough to be worth a hop.
+    /// order is stable. Main-actor because `NSScreen` is. Cheap enough to ask for whenever the
+    /// menu needs it (a millisecond at first, a tenth of one after that), so nothing is kept
+    /// that could go stale.
     ///
     /// The current mode is always included, so a display left in a mode the filters hide
     /// still shows a checked row and its refresh rate.
@@ -151,7 +153,8 @@ enum Enumerator: Loggable {
         let screenNames = Self.screenNamesByID()
 
         let displays = ids.sorted().map { id in
-            var modes = displayModes(for: id, showAllModes: showAllModes)
+            let available = cgDisplayModes(for: id)
+            var modes = (showAllModes ? available : available.filter(isListedByDefault)).map(DisplayMode.init)
             let current = currentMode(for: id)
             if let current, !modes.contains(current) {
                 modes.append(current)
@@ -167,7 +170,7 @@ enum Enumerator: Loggable {
     }
 
     /// The mode a display is currently in.
-    static func currentMode(for id: CGDirectDisplayID) -> DisplayMode? {
+    private static func currentMode(for id: CGDirectDisplayID) -> DisplayMode? {
         CGDisplayCopyDisplayMode(id).map(DisplayMode.init)
     }
 
@@ -177,7 +180,7 @@ enum Enumerator: Loggable {
     /// consistent with how `mode` was built. Searches the unfiltered list: `mode` was
     /// already vetted when it was listed.
     static func cgDisplayMode(matching mode: DisplayMode, on id: CGDirectDisplayID) -> CGDisplayMode? {
-        allCGDisplayModes(for: id, showAllModes: true).first { DisplayMode($0) == mode }
+        cgDisplayModes(for: id).first { DisplayMode($0) == mode }
     }
 
     // MARK: Private
@@ -189,9 +192,10 @@ enum Enumerator: Loggable {
     /// after those that do, numbered left to right, then top to bottom, by arrangement; the
     /// display ID breaks any remaining tie, as when two displays mirror one another.
     private static func disambiguated(_ displays: [DisplayInfo]) -> [DisplayInfo] {
-        var suffixes: [CGDirectDisplayID: Int] = [:]
-        for group in Dictionary(grouping: displays, by: \.name).values where group.count > 1 {
+        var result = displays
+        for group in Dictionary(grouping: displays.indices, by: { displays[$0].name }).values where group.count > 1 {
             let ordered = group.sorted { lhs, rhs in
+                let (lhs, rhs) = (displays[lhs], displays[rhs])
                 let (l, r) = (CGDisplaySerialNumber(lhs.id), CGDisplaySerialNumber(rhs.id))
                 if (l == 0) != (r == 0) { return l != 0 }
                 if l != r { return l < r }
@@ -200,19 +204,9 @@ enum Enumerator: Loggable {
                 if lb.minY != rb.minY { return lb.minY < rb.minY }
                 return lhs.id < rhs.id
             }
-            for (index, display) in ordered.enumerated() {
-                suffixes[display.id] = index + 1
-            }
+            for (number, index) in ordered.enumerated() { result[index].name += " (\(number + 1))" }
         }
-        guard !suffixes.isEmpty else { return displays }
-        return displays.map { display in
-            guard let suffix = suffixes[display.id] else { return display }
-            return DisplayInfo(id: display.id,
-                               name: "\(display.name) (\(suffix))",
-                               isBuiltin: display.isBuiltin,
-                               modes: display.modes,
-                               currentMode: display.currentMode)
-        }
+        return result
     }
 
     private static func onlineDisplayIDs() -> [CGDirectDisplayID] {
@@ -223,20 +217,17 @@ enum Enumerator: Loggable {
         return Array(ids.prefix(Int(count)))
     }
 
-    private static func displayModes(for id: CGDirectDisplayID, showAllModes: Bool) -> [DisplayMode] {
-        allCGDisplayModes(for: id, showAllModes: showAllModes).map(DisplayMode.init)
-    }
-
-    /// Always asks with `kCGDisplayShowDuplicateLowResolutionModes`: without it CoreGraphics
-    /// hides one of each HiDPI/low-resolution pair, and on a 4K panel the hidden one was the
-    /// mode the display was actually in.
-    private static func allCGDisplayModes(for id: CGDirectDisplayID, showAllModes: Bool) -> [CGDisplayMode] {
-        let options = [kCGDisplayShowDuplicateLowResolutionModes: kCFBooleanTrue!] as CFDictionary
+    /// Every mode of the display, unfiltered. Always asks with
+    /// `kCGDisplayShowDuplicateLowResolutionModes`: without it CoreGraphics hides one of each
+    /// HiDPI/low-resolution pair, and on a 4K panel the hidden one was the mode the display
+    /// was actually in.
+    private static func cgDisplayModes(for id: CGDirectDisplayID) -> [CGDisplayMode] {
+        let options = [kCGDisplayShowDuplicateLowResolutionModes: true] as CFDictionary
         guard let array = CGDisplayCopyAllDisplayModes(id, options) as? [CGDisplayMode] else {
             log("No display modes reported for display \(id).", level: .warning)
             return []
         }
-        return showAllModes ? array : array.filter { isListedByDefault($0) }
+        return array
     }
 
     /// Usable for the desktop, and not below the floor in both dimensions (in points, so

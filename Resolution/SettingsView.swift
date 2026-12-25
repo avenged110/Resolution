@@ -11,8 +11,7 @@ import SwiftUI
 struct GeneralTabView: View, Loggable {
     nonisolated static let logTag = "[GeneralTabView]"
 
-    // @AppStorage rather than a preference setter so the per-toggle log line can be
-    // emitted from onChange. Both take effect on the next menu open.
+    // Both take effect on the next menu open.
     @AppStorage(Preferences.onlyShowHiDPIKey)
         private var onlyShowHiDPI: Bool = false
     @AppStorage(Preferences.showAllModesKey)
@@ -42,11 +41,7 @@ struct GeneralTabView: View, Loggable {
 
             Divider()
 
-            SettingsLoggingSection(loggingEnabledKey: Preferences.loggingEnabledKey) { newValue in
-                // Already committed by the section's own binding; this keeps the write
-                // routed through Preferences. Logging and shutdown handling are the kit's.
-                Preferences.loggingEnabled = newValue
-            }
+            SettingsLoggingSection(loggingEnabledKey: Preferences.loggingEnabledKey)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }

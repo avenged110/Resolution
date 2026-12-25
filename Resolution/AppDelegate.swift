@@ -2,8 +2,7 @@
 // Copyright © 2025 avenged110.
 // SPDX-License-Identifier: GPL-3.0-only
 // Entry point (@main) and AppDelegate for a menu-bar-only accessory app:
-// bootstraps logging, the display store, the status menu and the watcher, and runs the
-// controlled shutdown.
+// bootstraps logging and the status menu, and runs the controlled shutdown.
 
 import Cocoa
 
@@ -26,10 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, Loggable {
         app.run()
     }
 
-    let store = DisplayStore()
-
     private var menuController: ResolutionMenu?
-    private var watcher: Watcher?
 
     private let quit = QuitSequence()
 
@@ -47,15 +43,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, Loggable {
         Logger.prepareLogDirectory()
         log("Resolution application \(Bundle.main.versionAndBuild) launched.")
 
-        // Enumerate before installing, so the first menu open already has every display.
-        store.refresh()
-        let menuController = ResolutionMenu(store: store)
+        let menuController = ResolutionMenu()
         menuController.install()
         self.menuController = menuController
-
-        let watcher = Watcher { [weak self] in self?.store.refresh() }
-        watcher.start()
-        self.watcher = watcher
     }
 
     // Waits for the logger's final flush, which makes the termination lines, the most valuable
@@ -74,12 +64,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, Loggable {
         performTeardown()
     }
 
-    // Idempotent. The watcher is stopped explicitly because its C callback reaches it
-    // through a static reference; that must be cleared before the last reference drops.
+    // Idempotent.
     private func performTeardown() {
-        watcher?.stop()
-        watcher = nil
-
         menuController?.prepareForTerminationSynchronously()
         menuController = nil
     }

@@ -13,9 +13,7 @@
 		CE5F4C002ED000000000FDB81E /* Credits.html in Resources */ = {isa = PBXBuildFile; fileRef = CE5F4C002EC000000000FDB81E /* Credits.html */; };
 		CE5F4C012EB000000000FDB81E /* ResolutionMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C012EA000000000FDB81E /* ResolutionMenu.swift */; };
 		CE5F4C022EB000000000FDB81E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C022EA000000000FDB81E /* SettingsView.swift */; };
-		CE5F4C032EB000000000FDB81E /* DisplayStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C032EA000000000FDB81E /* DisplayStore.swift */; };
 		CE5F4C042EB000000000FDB81E /* Enumerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C042EA000000000FDB81E /* Enumerator.swift */; };
-		CE5F4C052EB000000000FDB81E /* Watcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C052EA000000000FDB81E /* Watcher.swift */; };
 		CE5F4C062EB000000000FDB81E /* Setter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C062EA000000000FDB81E /* Setter.swift */; };
 		CE5F4C072EB000000000FDB81E /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C072EA000000000FDB81E /* Preferences.swift */; };
 		CE5F4C082EB000000000FDB81E /* DebugLogKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5F4C082EA000000000FDB81E /* DebugLogKit.swift */; };
@@ -34,9 +32,7 @@
 		CE5F4C002EC000000000FDB81E /* Credits.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = Credits.html; sourceTree = "<group>"; };
 		CE5F4C012EA000000000FDB81E /* ResolutionMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResolutionMenu.swift; sourceTree = "<group>"; };
 		CE5F4C022EA000000000FDB81E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		CE5F4C032EA000000000FDB81E /* DisplayStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayStore.swift; sourceTree = "<group>"; };
 		CE5F4C042EA000000000FDB81E /* Enumerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Enumerator.swift; sourceTree = "<group>"; };
-		CE5F4C052EA000000000FDB81E /* Watcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Watcher.swift; sourceTree = "<group>"; };
 		CE5F4C062EA000000000FDB81E /* Setter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Setter.swift; sourceTree = "<group>"; };
 		CE5F4C072EA000000000FDB81E /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
 		CE5F4C082EA000000000FDB81E /* DebugLogKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLogKit.swift; sourceTree = "<group>"; };
@@ -79,9 +75,7 @@
 				CE5F4C002EA000000000FDB81E /* AppDelegate.swift */,
 				CE5F4C012EA000000000FDB81E /* ResolutionMenu.swift */,
 				CE5F4C022EA000000000FDB81E /* SettingsView.swift */,
-				CE5F4C032EA000000000FDB81E /* DisplayStore.swift */,
 				CE5F4C042EA000000000FDB81E /* Enumerator.swift */,
-				CE5F4C052EA000000000FDB81E /* Watcher.swift */,
 				CE5F4C062EA000000000FDB81E /* Setter.swift */,
 				CE5F4C072EA000000000FDB81E /* Preferences.swift */,
 				CE5F4C082EA000000000FDB81E /* DebugLogKit.swift */,
@@ -171,9 +165,7 @@
 				CE5F4C002EB000000000FDB81E /* AppDelegate.swift in Sources */,
 				CE5F4C012EB000000000FDB81E /* ResolutionMenu.swift in Sources */,
 				CE5F4C022EB000000000FDB81E /* SettingsView.swift in Sources */,
-				CE5F4C032EB000000000FDB81E /* DisplayStore.swift in Sources */,
 				CE5F4C042EB000000000FDB81E /* Enumerator.swift in Sources */,
-				CE5F4C052EB000000000FDB81E /* Watcher.swift in Sources */,
 				CE5F4C062EB000000000FDB81E /* Setter.swift in Sources */,
 				CE5F4C072EB000000000FDB81E /* Preferences.swift in Sources */,
 				CE5F4C082EB000000000FDB81E /* DebugLogKit.swift in Sources */,

@@ -1,7 +1,7 @@
 // MARK: – Setter.swift
 // Copyright © 2025 avenged110.
 // SPDX-License-Identifier: GPL-3.0-only
-// Applies a display mode via CGDisplaySetDisplayMode.
+// Applies a display mode, for good rather than for as long as the app runs.
 
 import CoreGraphics
 import Foundation
@@ -27,16 +27,30 @@ enum Setter: Loggable {
     /// Applies `mode` to `displayID`. The live CGDisplayMode is looked up again, so a
     /// display that has since been unplugged or re-enumerated fails with `.noMatchingMode`.
     ///
-    /// `CGDisplaySetDisplayMode` is synchronous and configures permanently, so the change
-    /// persists across logins as it would from System Settings; the reconfiguration
-    /// callback then drives DisplayStore's refresh.
+    /// Not `CGDisplaySetDisplayMode`: it configures for this app only, and macOS puts the
+    /// display back in its earlier mode as soon as the app quits. `.permanently` keeps the
+    /// mode. Of what that saves, the sandbox refuses one part, the user's own record of
+    /// display settings (com.apple.windowserver.displays).
+    ///
+    /// Synchronous: once it returns, CoreGraphics reports the new mode as the current one.
     static func apply(_ mode: DisplayMode, to displayID: CGDirectDisplayID) throws {
         guard let cgMode = Enumerator.cgDisplayMode(matching: mode, on: displayID)
         else { throw SetterError.noMatchingMode }
 
-        let error = CGDisplaySetDisplayMode(displayID, cgMode, nil)
-        guard error == .success else { throw SetterError.failedToSetMode(error) }
+        var configuration: CGDisplayConfigRef?
+        try check(unsafe CGBeginDisplayConfiguration(&configuration))
+        do {
+            try check(unsafe CGConfigureDisplayWithDisplayMode(configuration, displayID, cgMode, nil))
+        } catch {
+            unsafe CGCancelDisplayConfiguration(configuration)
+            throw error
+        }
+        try check(unsafe CGCompleteDisplayConfiguration(configuration, .permanently))
 
-        log("Display \(displayID) set to \(mode.resolution.title) @ \(DisplayMode.formatRefreshRate(mode.refreshRate)).")
+        log("Display \(displayID) set to \(mode.title).")
+    }
+
+    private static func check(_ error: CGError) throws {
+        guard error == .success else { throw SetterError.failedToSetMode(error) }
     }
 }

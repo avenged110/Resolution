@@ -2,13 +2,11 @@
 // Copyright © 2025 avenged110.
 // SPDX-License-Identifier: GPL-3.0-only
 // Centralized UserDefaults-backed preferences: key names, registered defaults and typed
-// accessors, so no other file touches UserDefaults directly.
+// reads. Only the Settings window writes them, through @AppStorage.
 
 import Foundation
 
-struct Preferences: Loggable {
-    nonisolated static let logTag = "[Preferences]"
-
+enum Preferences {
     // Read from the main actor and from LoggerCore's executor (the logger's enabled
     // predicate). UserDefaults.standard is thread-safe for these calls. It isn't Sendable,
     // so it is fetched on each access rather than stored in a static.
@@ -59,34 +57,13 @@ struct Preferences: Loggable {
 
     // MARK: - Toggles
 
-    // The Settings toggles write through @AppStorage, which commits before their onChange
-    // handlers run, so these setters are deduplicated no-ops on that path.
-    static var loggingEnabled: Bool {
-        get { return defaults.bool(forKey: Keys.loggingEnabled) }
-        set {
-            setIfChanged(newValue, forKey: Keys.loggingEnabled,
-                logMessage: "loggingEnabled set to \(newValue)") } }
+    static var loggingEnabled: Bool { defaults.bool(forKey: Keys.loggingEnabled) }
 
     /// Lists every mode CoreGraphics reports, including those it flags as unusable for the
-    /// desktop and those below the floor above. DisplayStore re-enumerates when it changes.
-    static var showAllModes: Bool {
-        get { return defaults.bool(forKey: Keys.showAllModes) }
-        set {
-            setIfChanged(newValue, forKey: Keys.showAllModes,
-                logMessage: "showAllModes set to \(newValue)") } }
+    /// desktop and those below the floor above.
+    static var showAllModes: Bool { defaults.bool(forKey: Keys.showAllModes) }
 
     /// Restricts the Resolution submenu to HiDPI resolutions. Presentation only: the
-    /// snapshot, the Refresh Rate submenu and mode application are unaffected.
-    static var onlyShowHiDPI: Bool {
-        get { return defaults.bool(forKey: Keys.onlyShowHiDPI) }
-        set {
-            setIfChanged(newValue, forKey: Keys.onlyShowHiDPI,
-                logMessage: "onlyShowHiDPI set to \(newValue)") } }
-
-    // MARK: - Change Guard
-    // Writes only if the value differs from the current (or registered default) one.
-    private static func setIfChanged(_ value: Bool, forKey key: String,
-        logMessage: String? = nil) {
-        guard defaults.setIfChanged(value, forKey: key) else { return }
-        if let message = logMessage { log(message) } }
+    /// enumeration, the Refresh Rate submenu and mode application are unaffected.
+    static var onlyShowHiDPI: Bool { defaults.bool(forKey: Keys.onlyShowHiDPI) }
 }
